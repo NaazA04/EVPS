@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responder Dashboard - Lifeline</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/responder-dashboard.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <div class="nav-left">
+                <span class="logo">🚨 Lifeline</span>
+                <span class="badge badge-responder">Responder</span>
+            </div>
+            <div class="nav-center">
+                <div class="nav-links">
+                    <a href="#home" class="nav-link active">
+                        <span class="icon">🏠</span>
+                        <span>Live Route</span>
+                    </a>
+                    <a href="#incidents" class="nav-link">
+                        <span class="icon">🚨</span>
+                        <span>Incidents</span>
+                    </a>
+                    <a href="#control" class="nav-link">
+                        <span class="icon">🧭</span>
+                        <span>Emergency Control</span>
+                    </a>
+                </div>
+            </div>
+            <div class="nav-right">
+                <div class="user-info">
+                    <span class="user-name" id="responderName">Loading...</span>
+                    <span class="vehicle-id" id="vehicleId">Vehicle ID</span>
+                </div>
+                <button class="btn-logout" id="logoutBtn">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Home / Live Route Section -->
+            <section id="home-section" class="content-section active">
+                <div class="section-header">
+                    <h1>Live Route Navigation</h1>
+                    <div class="status-indicator">
+                        <span class="status-dot active"></span>
+                        <span id="currentStatus">Available</span>
+                    </div>
+                </div>
+
+                <!-- Route Map -->
+                <div class="map-card card">
+                    <div class="map-header">
+                        <h2>Current Route</h2>
+                        <div class="map-controls">
+                            <button class="btn btn-outline btn-sm" id="centerMap">
+                                <span>📍</span> Center
+                            </button>
+                            <button class="btn btn-outline btn-sm" id="refreshRoute">
+                                <span>🔄</span> Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div id="routeMap" class="route-map"></div>
+                    <div class="route-legend">
+                        <div class="legend-item">
+                            <span class="legend-line cleared"></span>
+                            <span>Cleared Signals (Green)</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-line blocked"></span>
+                            <span>Blocked Signals (Red)</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-marker vehicle"></span>
+                            <span>Your Vehicle</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Route Details -->
+                <div class="route-details-grid">
+                    <div class="detail-card card">
+                        <div class="detail-icon">📍</div>
+                        <div class="detail-content">
+                            <div class="detail-label">Distance</div>
+                            <div class="detail-value" id="routeDistance">--</div>
+                        </div>
+                    </div>
+                    <div class="detail-card card">
+                        <div class="detail-icon">⏱️</div>
+                        <div class="detail-content">
+                            <div class="detail-label">ETA</div>
+                            <div class="detail-value" id="routeETA">--</div>
+                        </div>
+                    </div>
+                    <div class="detail-card card">
+                        <div class="detail-icon">🛣️</div>
+                        <div class="detail-content">
+                            <div class="detail-label">Route</div>
+                            <div class="detail-value" id="routeName">--</div>
+                        </div>
+                    </div>
+                    <div class="detail-card card">
+                        <div class="detail-icon">🚦</div>
+                        <div class="detail-content">
+                            <div class="detail-label">Signals Cleared</div>
+                            <div class="detail-value" id="signalsCleared">0/0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Turn-by-Turn Directions -->
+                <div class="directions-card card">
+                    <h3>Turn-by-Turn Directions</h3>
+                    <div class="directions-list" id="directionsList">
+                        <div class="direction-item">
+                            <div class="direction-number">1</div>
+                            <div class="direction-text">Waiting for route assignment...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Incidents Section - Assignment Inbox -->
+            <section id="incidents-section" class="content-section">
+                <div class="section-header">
+                    <h1>Assignment Inbox</h1>
+                    <p class="section-subtitle">Incidents assigned to you - Accept or Decline</p>
+                </div>
+
+                <!-- Priority Queue Cards -->
+                <div class="priority-queue" id="priorityQueue">
+                    <!-- Cards will be populated dynamically -->
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <h3>No Pending Assignments</h3>
+                        <p>You will be notified when an incident is assigned to you</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Emergency Control Section -->
+            <section id="control-section" class="content-section">
+                <div class="section-header">
+                    <h1>Emergency Control</h1>
+                    <p class="section-subtitle">Manage your emergency response status</p>
+                </div>
+
+                <div class="control-container">
+                    <!-- Current Status Display -->
+                    <div class="status-display card">
+                        <h2>Current Status</h2>
+                        <div class="status-visual">
+                            <div class="status-circle" id="statusCircle">
+                                <span class="status-icon" id="statusIcon">✓</span>
+                            </div>
+                            <div class="status-text" id="statusText">Available</div>
+                        </div>
+                        <div class="status-time">
+                            <small>Last updated: <span id="lastUpdated">Just now</span></small>
+                        </div>
+                    </div>
+
+                    <!-- Status Control Buttons -->
+                    <div class="status-buttons-grid">
+                        <button class="status-btn btn-start" id="startEmergency">
+                            <div class="btn-icon">🚨</div>
+                            <div class="btn-text">Start Emergency</div>
+                            <div class="btn-desc">Begin emergency response</div>
+                        </button>
+                        <button class="status-btn btn-end" id="endEmergency" disabled>
+                            <div class="btn-icon">🛑</div>
+                            <div class="btn-text">End Emergency</div>
+                            <div class="btn-desc">Complete emergency response</div>
+                        </button>
+                    </div>
+
+                    <!-- Quick Status Updates -->
+                    <div class="quick-status card">
+                        <h3>Quick Status Update</h3>
+                        <div class="status-options">
+                            <button class="status-option" data-status="Available">
+                                <span class="option-icon">✓</span>
+                                <span>Available</span>
+                            </button>
+                            <button class="status-option" data-status="En Route">
+                                <span class="option-icon">🚑</span>
+                                <span>En Route</span>
+                            </button>
+                            <button class="status-option" data-status="At Scene">
+                                <span class="option-icon">📍</span>
+                                <span>At Scene</span>
+                            </button>
+                            <button class="status-option" data-status="Returning">
+                                <span class="option-icon">↩️</span>
+                                <span>Returning</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/responder-dashboard.js"></script>
+</body>
+</html>

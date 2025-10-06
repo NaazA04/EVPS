@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Lifeline</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/admin-dashboard.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Top Navigation Bar -->
+        <nav class="top-navbar">
+            <div class="navbar-left">
+                <div class="logo">
+                    <span class="logo-icon">🚨</span>
+                    <span class="logo-text">Lifeline</span>
+                </div>
+                <span class="badge badge-admin">Admin</span>
+            </div>
+            
+            <div class="navbar-center">
+                <a href="#overview" class="nav-item active">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Overview</span>
+                </a>
+                <a href="#analytics" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">Analytics</span>
+                </a>
+                <a href="#map" class="nav-item">
+                    <span class="nav-icon">🗺️</span>
+                    <span class="nav-text">Live Map</span>
+                </a>
+                <a href="#incidents" class="nav-item">
+                    <span class="nav-icon">🚨</span>
+                    <span class="nav-text">Incidents</span>
+                </a>
+                <a href="#vehicles" class="nav-item">
+                    <span class="nav-icon">🚑</span>
+                    <span class="nav-text">Vehicles</span>
+                </a>
+                <a href="#misuse" class="nav-item">
+                    <span class="nav-icon">⚠️</span>
+                    <span class="nav-text">Misuse</span>
+                </a>
+            </div>
+            
+            <div class="navbar-right">
+                <div class="time-display">
+                    <span class="time-icon">🕐</span>
+                    <span id="currentTime">Loading...</span>
+                </div>
+                <div class="user-menu">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-details">
+                        <div class="user-name" id="adminName">Admin</div>
+                    </div>
+                </div>
+                <button class="btn btn-accent btn-sm" id="logoutBtn">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Key Metrics (MongoDB Aggregation) -->
+            <section class="metrics-section" id="overview-section">
+                <h2 class="section-title">Operational Metrics</h2>
+                <div class="metrics-grid grid grid-4">
+                    <!-- Average Response Time (ART) -->
+                    <div class="metric-card card animate-fade-in">
+                        <div class="metric-header">
+                            <span class="metric-icon">⏱️</span>
+                            <span class="metric-label">Avg Response Time</span>
+                        </div>
+                        <div class="metric-value" id="artValue">
+                            <span class="value-number">--</span>
+                            <span class="value-unit">min</span>
+                        </div>
+                        <div class="metric-trend" id="artTrend">
+                            <span class="trend-icon">↓</span>
+                            <span class="trend-text">12% from last week</span>
+                        </div>
+                        <div class="metric-footer">
+                            <small>MongoDB Aggregation Pipeline</small>
+                        </div>
+                    </div>
+
+                    <!-- Resource Utilization Rate (RUR) -->
+                    <div class="metric-card card animate-fade-in">
+                        <div class="metric-header">
+                            <span class="metric-icon">🚑</span>
+                            <span class="metric-label">Resource Utilization</span>
+                        </div>
+                        <div class="metric-value" id="rurValue">
+                            <span class="value-number">--</span>
+                            <span class="value-unit">%</span>
+                        </div>
+                        <div class="metric-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="rurProgress"></div>
+                            </div>
+                        </div>
+                        <div class="metric-footer">
+                            <small id="rurDetails">-- active / -- total</small>
+                        </div>
+                    </div>
+
+                    <!-- Total Incidents -->
+                    <div class="metric-card card animate-fade-in">
+                        <div class="metric-header">
+                            <span class="metric-icon">📋</span>
+                            <span class="metric-label">Total Incidents</span>
+                        </div>
+                        <div class="metric-value" id="totalIncidents">
+                            <span class="value-number">--</span>
+                        </div>
+                        <div class="metric-breakdown">
+                            <span class="badge badge-success" id="resolvedCount">0 Resolved</span>
+                            <span class="badge badge-warning" id="pendingCount">0 Pending</span>
+                        </div>
+                    </div>
+
+                    <!-- Success Rate -->
+                    <div class="metric-card card animate-fade-in">
+                        <div class="metric-header">
+                            <span class="metric-icon">✓</span>
+                            <span class="metric-label">Success Rate</span>
+                        </div>
+                        <div class="metric-value" id="successRate">
+                            <span class="value-number">--</span>
+                            <span class="value-unit">%</span>
+                        </div>
+                        <div class="metric-footer">
+                            <small>Based on resolved incidents</small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Real-Time Map -->
+            <section class="map-section" id="map-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Live Incident & Vehicle Map</h2>
+                        <div class="map-controls">
+                            <button class="btn btn-outline btn-sm" id="refreshMap">
+                                <span>🔄</span> Refresh
+                            </button>
+                            <select class="form-select" id="cityFilter">
+                                <option value="">All Cities</option>
+                                <option value="Mumbai">Mumbai</option>
+                                <option value="Delhi">Delhi</option>
+                                <option value="Bangalore">Bangalore</option>
+                                <option value="Hyderabad">Hyderabad</option>
+                                <option value="Chennai">Chennai</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="map-container">
+                        <div id="indiaMap" class="map-view"></div>
+                        <div class="map-legend">
+                            <div class="legend-item">
+                                <span class="legend-marker incident"></span>
+                                <span>Active Incidents</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-marker vehicle-available"></span>
+                                <span>Available Vehicles</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-marker vehicle-dispatched"></span>
+                                <span>Dispatched Vehicles</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-section" id="analytics-section">
+                <h2 class="section-title">Data Visualizations</h2>
+                <div class="charts-grid grid grid-3">
+                    <!-- Pie Chart: Incident Distribution -->
+                    <div class="chart-card card">
+                        <h3 class="chart-title">Incident Type Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="incidentPieChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Bar Chart: Response Time by Type -->
+                    <div class="chart-card card">
+                        <h3 class="chart-title">Avg Response Time by Type</h3>
+                        <div class="chart-container">
+                            <canvas id="responseBarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Line Chart: Incidents Over Time -->
+                    <div class="chart-card card">
+                        <h3 class="chart-title">Incidents Over Time</h3>
+                        <div class="chart-container">
+                            <canvas id="incidentsLineChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Severity-Based Performance -->
+            <section class="severity-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Severity-Based Performance</h2>
+                        <p class="text-muted">MongoDB Aggregation: Grouped by severity level</p>
+                    </div>
+                    <div class="severity-grid" id="severityGrid">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Misuse/Duplication Log -->
+            <section class="misuse-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Misuse & Duplication Log</h2>
+                        <p class="text-muted">Hash Table Analysis: Duplicate incident detection</p>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Incident Hash</th>
+                                    <th>Location</th>
+                                    <th>Type</th>
+                                    <th>Duplicate Count</th>
+                                    <th>First Reported</th>
+                                    <th>Time Window</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="misuseTableBody">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">
+                                        Loading data...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Incidents Table -->
+            <section class="incidents-section" id="incidents-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Recent Incidents</h2>
+                        <button class="btn btn-primary btn-sm" id="viewAllIncidents">
+                            View All
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Type</th>
+                                    <th>Severity</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                    <th>Assigned Vehicle</th>
+                                    <th>Time</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="incidentsTableBody">
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted">
+                                        Loading incidents...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Vehicles Section -->
+            <section class="vehicles-section" id="vehicles-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Emergency Vehicles</h2>
+                        <button class="btn btn-primary btn-sm" id="refreshVehicles">
+                            Refresh
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Vehicle ID</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Station</th>
+                                    <th>Current Location</th>
+                                    <th>Last Updated</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vehiclesTableBody">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">
+                                        Loading vehicles...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/admin-dashboard.js"></script>
+</body>
+</html>

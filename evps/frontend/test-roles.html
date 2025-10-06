@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Roles - EVPS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #1E3A8A;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .info-box {
+            background: #f0f4ff;
+            border-left: 4px solid #1E3A8A;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        
+        .info-box strong {
+            color: #1E3A8A;
+        }
+        
+        .button-group {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-admin {
+            background: #1E3A8A;
+            color: white;
+        }
+        
+        .btn-admin:hover {
+            background: #152d6b;
+            transform: translateY(-2px);
+        }
+        
+        .btn-responder {
+            background: #60A5FA;
+            color: white;
+        }
+        
+        .btn-responder:hover {
+            background: #3b82f6;
+            transform: translateY(-2px);
+        }
+        
+        .btn-citizen {
+            background: #10B981;
+            color: white;
+        }
+        
+        .btn-citizen:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+        
+        .btn-clear {
+            background: #DC2626;
+            color: white;
+        }
+        
+        .btn-clear:hover {
+            background: #b91c1c;
+            transform: translateY(-2px);
+        }
+        
+        .btn-check {
+            background: #f3f4f6;
+            color: #1E3A8A;
+            border: 2px solid #1E3A8A;
+        }
+        
+        .btn-check:hover {
+            background: #e5e7eb;
+        }
+        
+        .status {
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .status h3 {
+            color: #1E3A8A;
+            margin-bottom: 10px;
+        }
+        
+        .status-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .status-item:last-child {
+            border-bottom: none;
+        }
+        
+        .label {
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        .value {
+            color: #6b7280;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Role Testing Tool</h1>
+        <p class="subtitle">Test different user roles and fix authentication issues</p>
+        
+        <div class="info-box">
+            <strong>Current Issue:</strong> If admin dashboard opens responder dashboard, click "Clear All Data" below and then set the role you want to test.
+        </div>
+        
+        <div class="button-group">
+            <button class="btn-admin" onclick="setRole('admin')">
+                👨‍💼 Set as Admin
+            </button>
+            <button class="btn-responder" onclick="setRole('responder')">
+                🚑 Set as Responder
+            </button>
+            <button class="btn-citizen" onclick="setRole('citizen')">
+                👤 Set as Citizen
+            </button>
+            <button class="btn-clear" onclick="clearAll()">
+                🗑️ Clear All Data
+            </button>
+            <button class="btn-check" onclick="checkStatus()">
+                🔍 Check Current Status
+            </button>
+        </div>
+        
+        <div class="status" id="status">
+            <h3>Current Status</h3>
+            <div class="status-item">
+                <span class="label">Token:</span>
+                <span class="value" id="tokenStatus">Not set</span>
+            </div>
+            <div class="status-item">
+                <span class="label">Role:</span>
+                <span class="value" id="roleStatus">Not set</span>
+            </div>
+            <div class="status-item">
+                <span class="label">User Data:</span>
+                <span class="value" id="userDataStatus">Not set</span>
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px; text-align: center;">
+            <a href="landing.html" style="color: #1E3A8A; text-decoration: none; font-weight: 600;">
+                ← Back to Landing Page
+            </a>
+        </div>
+    </div>
+    
+    <script>
+        // Check status on load
+        window.addEventListener('DOMContentLoaded', checkStatus);
+        
+        function setRole(role) {
+            // Create a mock token
+            const mockToken = 'mock_token_' + role + '_' + Date.now();
+            
+            // Set localStorage
+            localStorage.setItem('authToken', mockToken);
+            localStorage.setItem('userRole', role);
+            localStorage.setItem('userData', JSON.stringify({
+                name: role.charAt(0).toUpperCase() + role.slice(1) + ' User',
+                email: role + '@evps.in',
+                role: role
+            }));
+            
+            alert(`✅ Role set to: ${role.toUpperCase()}\n\nNow you can:\n1. Go to auth.html to login properly\n2. Or directly visit the dashboard:\n   - admin-dashboard.html\n   - responder-dashboard.html\n   - citizen-dashboard.html`);
+            
+            checkStatus();
+        }
+        
+        function clearAll() {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userData');
+            
+            alert('🗑️ All authentication data cleared!\n\nYou can now login fresh from auth.html');
+            
+            checkStatus();
+        }
+        
+        function checkStatus() {
+            const token = localStorage.getItem('authToken');
+            const role = localStorage.getItem('userRole');
+            const userData = localStorage.getItem('userData');
+            
+            document.getElementById('tokenStatus').textContent = token ? token.substring(0, 30) + '...' : 'Not set';
+            document.getElementById('roleStatus').textContent = role || 'Not set';
+            document.getElementById('userDataStatus').textContent = userData ? 'Set (' + JSON.parse(userData).name + ')' : 'Not set';
+            
+            // Color code the role
+            const roleEl = document.getElementById('roleStatus');
+            if (role === 'admin') {
+                roleEl.style.color = '#1E3A8A';
+                roleEl.style.fontWeight = 'bold';
+            } else if (role === 'responder') {
+                roleEl.style.color = '#60A5FA';
+                roleEl.style.fontWeight = 'bold';
+            } else if (role === 'citizen') {
+                roleEl.style.color = '#10B981';
+                roleEl.style.fontWeight = 'bold';
+            }
+        }
+    </script>
+</body>
+</html>

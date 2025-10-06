@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citizen Dashboard - Lifeline</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/citizen-dashboard.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <div class="nav-left">
+                <span class="logo">🚨 Lifeline</span>
+                <span class="badge badge-citizen">Citizen</span>
+            </div>
+            <div class="nav-center">
+                <div class="nav-links">
+                    <a href="#home" class="nav-link active">
+                        <span class="icon">🏠</span>
+                        <span>Home</span>
+                    </a>
+                    <a href="#report" class="nav-link">
+                        <span class="icon">📢</span>
+                        <span>Report Emergency</span>
+                    </a>
+                    <a href="#track" class="nav-link">
+                        <span class="icon">📍</span>
+                        <span>Track</span>
+                    </a>
+                    <a href="#awareness" class="nav-link">
+                        <span class="icon">ℹ️</span>
+                        <span>Awareness</span>
+                    </a>
+                </div>
+            </div>
+            <div class="nav-right">
+                <div class="user-info">
+                    <span class="user-name" id="citizenName">Loading...</span>
+                </div>
+                <button class="btn-logout" id="logoutBtn">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Home / Alerts Section -->
+            <section id="home-section" class="content-section active">
+                <div class="section-header">
+                    <h1>Emergency Alerts</h1>
+                    <p class="section-subtitle">Stay informed about nearby emergency vehicles</p>
+                </div>
+
+                <!-- Alert Banner -->
+                <div class="alert-banner" id="alertBanner" style="display: none;">
+                    <div class="alert-icon">🚑</div>
+                    <div class="alert-content">
+                        <div class="alert-title">Ambulance Approaching</div>
+                        <div class="alert-message" id="alertMessage">300m behind you - Please give way</div>
+                    </div>
+                    <button class="alert-close" onclick="closeAlert()">✕</button>
+                </div>
+
+                <!-- Public Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card card">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="avgResponseTime">8.5</div>
+                            <div class="stat-unit">minutes</div>
+                            <div class="stat-label">Avg Response Time</div>
+                        </div>
+                    </div>
+                    <div class="stat-card card">
+                        <div class="stat-icon">✓</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="successRate">98</div>
+                            <div class="stat-unit">%</div>
+                            <div class="stat-label">Success Rate</div>
+                        </div>
+                    </div>
+                    <div class="stat-card card">
+                        <div class="stat-icon">🚑</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="activeVehicles">45</div>
+                            <div class="stat-unit">/ 60</div>
+                            <div class="stat-label">Vehicles Active</div>
+                        </div>
+                    </div>
+                    <div class="stat-card card">
+                        <div class="stat-icon">🏥</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="incidentsToday">127</div>
+                            <div class="stat-unit">today</div>
+                            <div class="stat-label">Incidents Handled</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="recent-activity card">
+                    <h2>Recent Emergency Activity in Your Area</h2>
+                    <div class="activity-list" id="activityList">
+                        <div class="activity-item">
+                            <div class="activity-icon">🚑</div>
+                            <div class="activity-content">
+                                <div class="activity-title">Medical Emergency Resolved</div>
+                                <div class="activity-location">Bandra West, Mumbai</div>
+                                <div class="activity-time">15 minutes ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Report Emergency Section -->
+            <section id="report-section" class="content-section">
+                <div class="section-header">
+                    <h1>Report an Emergency</h1>
+                    <p class="section-subtitle">Help save lives by reporting emergencies quickly</p>
+                </div>
+
+                <div class="report-container">
+                    <div class="report-form-card card">
+                        <form id="reportForm">
+                            <div class="form-group">
+                                <label for="emergencyType">Emergency Type *</label>
+                                <select id="emergencyType" name="type" required>
+                                    <option value="">Select Emergency Type</option>
+                                    <option value="Medical">🏥 Medical Emergency</option>
+                                    <option value="Fire">🔥 Fire</option>
+                                    <option value="Accident">🚗 Road Accident</option>
+                                    <option value="Crime">👮 Crime</option>
+                                    <option value="Other">📋 Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="location">Location *</label>
+                                <div class="location-input-group">
+                                    <input type="text" id="location" name="location" placeholder="Enter location address" required>
+                                    <button type="button" class="btn btn-outline" id="useGPSBtn">
+                                        <span>📍</span> Use My Location
+                                    </button>
+                                </div>
+                                <input type="hidden" id="latitude" name="latitude">
+                                <input type="hidden" id="longitude" name="longitude">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="severity">Severity Level (1-10) *</label>
+                                <div class="severity-slider">
+                                    <input type="range" id="severity" name="severity" min="1" max="10" value="5">
+                                    <div class="severity-display">
+                                        <span class="severity-value" id="severityValue">5</span>
+                                        <span class="severity-label" id="severityLabel">Moderate</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="description">Description</label>
+                                <textarea id="description" name="description" rows="4" placeholder="Brief description of the emergency (optional)"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="phone">Your Contact Number *</label>
+                                <input type="tel" id="phone" name="phone" placeholder="+91 XXXXX XXXXX" required pattern="[+]91[0-9]{10}">
+                                <small>Format: +91XXXXXXXXXX</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="callerName">Your Name *</label>
+                                <input type="text" id="callerName" name="callerName" placeholder="Enter your name" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-accent btn-full btn-large">
+                                🚨 Report Emergency
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="report-info card">
+                        <h3>Important Guidelines</h3>
+                        <ul class="guidelines-list">
+                            <li>
+                                <span class="guideline-icon">✓</span>
+                                <span>Only report genuine emergencies</span>
+                            </li>
+                            <li>
+                                <span class="guideline-icon">✓</span>
+                                <span>Provide accurate location information</span>
+                            </li>
+                            <li>
+                                <span class="guideline-icon">✓</span>
+                                <span>Stay calm and provide clear details</span>
+                            </li>
+                            <li>
+                                <span class="guideline-icon">✓</span>
+                                <span>Keep your phone accessible for updates</span>
+                            </li>
+                            <li>
+                                <span class="guideline-icon">⚠️</span>
+                                <span>False reports may result in legal action</span>
+                            </li>
+                        </ul>
+
+                        <div class="emergency-numbers">
+                            <h4>Emergency Numbers</h4>
+                            <div class="number-item">
+                                <span>🚑 Ambulance:</span>
+                                <strong>108</strong>
+                            </div>
+                            <div class="number-item">
+                                <span>🔥 Fire:</span>
+                                <strong>101</strong>
+                            </div>
+                            <div class="number-item">
+                                <span>👮 Police:</span>
+                                <strong>100</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Track Section -->
+            <section id="track-section" class="content-section">
+                <div class="section-header">
+                    <h1>Track Your Report</h1>
+                    <p class="section-subtitle">Monitor the status of your emergency report</p>
+                </div>
+
+                <div class="track-container">
+                    <div class="tracker-map-card card">
+                        <div id="trackerMap" class="tracker-map"></div>
+                    </div>
+
+                    <div class="tracker-info-grid">
+                        <div class="tracker-card card">
+                            <h3>Status</h3>
+                            <div class="tracker-status" id="trackerStatus">
+                                <div class="status-badge">Vehicle Dispatched</div>
+                            </div>
+                        </div>
+
+                        <div class="tracker-card card">
+                            <h3>Nearest Vehicle</h3>
+                            <div class="vehicle-info">
+                                <div class="vehicle-id" id="nearestVehicle">AMB-MH-01-2345</div>
+                                <div class="vehicle-eta" id="vehicleETA">ETA: 5 minutes</div>
+                            </div>
+                        </div>
+
+                        <div class="tracker-card card">
+                            <h3>Distance</h3>
+                            <div class="distance-info">
+                                <div class="distance-value" id="distanceValue">2.3 km</div>
+                                <div class="distance-label">away from you</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Awareness Section -->
+            <section id="awareness-section" class="content-section">
+                <div class="section-header">
+                    <h1>Public Awareness</h1>
+                    <p class="section-subtitle">Learn how to help emergency vehicles save lives</p>
+                </div>
+
+                <div class="awareness-grid">
+                    <div class="awareness-card card">
+                        <div class="awareness-icon">🚗</div>
+                        <h3>Give Way to Emergency Vehicles</h3>
+                        <p>When you hear a siren, safely move to the side of the road and allow the emergency vehicle to pass.</p>
+                    </div>
+
+                    <div class="awareness-card card">
+                        <div class="awareness-icon">🚦</div>
+                        <h3>Don't Block Intersections</h3>
+                        <p>Keep intersections clear even during traffic jams to allow emergency vehicles to pass through.</p>
+                    </div>
+
+                    <div class="awareness-card card">
+                        <div class="awareness-icon">📱</div>
+                        <h3>Report Emergencies Promptly</h3>
+                        <p>Quick reporting can save lives. Use this app or call emergency numbers immediately.</p>
+                    </div>
+
+                    <div class="awareness-card card">
+                        <div class="awareness-icon">⚠️</div>
+                        <h3>Avoid False Reports</h3>
+                        <p>False emergency reports waste valuable resources and may delay help for real emergencies.</p>
+                    </div>
+
+                    <div class="awareness-card card">
+                        <div class="awareness-icon">🏥</div>
+                        <h3>Know Your Nearest Hospital</h3>
+                        <p>Familiarize yourself with nearby hospitals and emergency facilities in your area.</p>
+                    </div>
+
+                    <div class="awareness-card card">
+                        <div class="awareness-icon">👥</div>
+                        <h3>Help Others in Need</h3>
+                        <p>If you witness an emergency, report it immediately and provide assistance if safe to do so.</p>
+                    </div>
+                </div>
+
+                <!-- Report Misuse Section -->
+                <div class="misuse-report card">
+                    <h2>🚨 Report Misuse</h2>
+                    <p>If you witness misuse of emergency vehicle privileges or false alarms, report it here.</p>
+                    <form id="misuseForm">
+                        <div class="form-group">
+                            <label for="incidentId">Incident ID (Optional)</label>
+                            <input type="text" id="incidentId" name="incidentId" placeholder="e.g., 68e24fd8">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="reportType">Report Type *</label>
+                            <select id="reportType" name="reportType" required>
+                                <option value="">Select Type</option>
+                                <option value="False Alarm">False Alarm</option>
+                                <option value="Misuse of Emergency Vehicle">Misuse of Emergency Vehicle</option>
+                                <option value="Prank Call">Prank Call</option>
+                                <option value="Duplicate Report">Duplicate Report</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="misuseDescription">Description *</label>
+                            <textarea id="misuseDescription" name="misuseDescription" placeholder="Describe what you witnessed..." rows="4" required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="reporterPhone">Your Contact Number *</label>
+                            <input type="tel" id="reporterPhone" name="reporterPhone" placeholder="+91 XXXXX XXXXX" required>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-accent">
+                            📢 Submit Report to Admin
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/citizen-dashboard.js"></script>
+</body>
+</html>
